@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bank Portal | KYC-Chain</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .auth-container {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            max-width: 450px;
+            margin: 80px auto;
+        }
+
+        .auth-container h1 {
+            color: #1e3c72;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .auth-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .auth-tabs button {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #ddd;
+            background: white;
+            color: #666;
+            cursor: pointer;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .auth-tabs button.active {
+            background: #1e3c72;
+            color: white;
+            border-color: #1e3c72;
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #1e3c72;
+            box-shadow: 0 0 5px rgba(30, 60, 114, 0.3);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #1e3c72;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #152d54;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(30, 60, 114, 0.4);
+        }
+
+        .result {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .result.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .result.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .result.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+            display: block;
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: none;
+        }
+
+        .dashboard.active {
+            display: block;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            color: #1e3c72;
+        }
+
+        .logout-btn {
+            padding: 8px 16px;
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 0;
+            width: auto;
+        }
+
+        .logout-btn:hover {
+            background: #da190b;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            border: none;
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+            cursor: pointer;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: #1e3c72;
+        }
+
+        .content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 20px;
+        }
+
+        .info-card {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 5px;
+            border-left: 4px solid #1e3c72;
+        }
+
+        .info-card h3 {
+            color: #1e3c72;
+            margin-bottom: 15px;
+        }
+
+        .info-card p {
+            margin: 10px 0;
+            color: #666;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        table th, table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        table th {
+            background: #f0f0f0;
+            font-weight: bold;
+        }
+
+        table tr:hover {
+            background: #f9f9f9;
+        }
+
+        .loading {
+            display: none;
+            color: #1e3c72;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-buttons button {
+            width: auto;
+            padding: 8px 16px;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border: 1px solid #ffeaa7;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Authentication Section -->
+    <div id="authSection">
+        <div class="auth-container">
+            <h1>🏦 Bank Portal</h1>
+
+            <div class="auth-tabs">
+                <button class="active" onclick="switchAuthTab('login')">Sign In</button>
+                <button onclick="switchAuthTab('register')">Register</button>
+            </div>
+
+            <!-- Login Form -->
+            <div id="loginForm" class="auth-form active">
+                <h3>Bank Sign In</h3>
+                <div class="form-group">
+                    <label>Registration Number</label>
+                    <input type="text" id="loginRegNo" placeholder="Enter registration number">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter password">
+                </div>
+                <button onclick="bankLogin()">Sign In</button>
+                <div class="loading" id="loginLoading">⏳ Processing...</div>
+                <div class="result" id="loginResult"></div>
+            </div>
+
+            <!-- Register Form -->
+            <div id="registerForm" class="auth-form">
+                <h3>Bank Registration</h3>
+                <div class="form-group">
+                    <label>Bank Name</label>
+                    <input type="text" id="registerBankName" placeholder="e.g., HDFC Bank">
+                </div>
+                <div class="form-group">
+                    <label>Registration Number</label>
+                    <input type="text" id="registerRegNo" placeholder="e.g., REG001">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="registerPassword" placeholder="Create a password">
+                </div>
+                <button onclick="bankRegister()">Register Bank</button>
+                <div class="loading" id="registerLoading">⏳ Processing...</div>
+                <div class="result" id="registerResult"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div id="dashboardSection" class="dashboard">
+        <div class="container">
+            <header>
+                <h1>🏦 Bank Dashboard</h1>
+                <div>
+                    <span id="welcomeText" style="margin-right: 20px; color: #333; font-weight: bold;"></span>
+                    <button class="logout-btn" onclick="logout()">Logout</button>
+                </div>
+            </header>
+
+            <div class="tabs">
+                <button class="tab-btn active" onclick="showTab('home')">Home</button>
+                <button class="tab-btn" onclick="showTab('details')">Details</button>
+                <button class="tab-btn" onclick="showTab('add-kyc')">Add KYC</button>
+                <button class="tab-btn" onclick="showTab('view-kyc')">View KYC</button>
+                <button class="tab-btn" onclick="showTab('modify-kyc')">Modify KYC</button>
+            </div>
+
+            <div class="content">
+                <!-- Home Tab -->
+                <div id="home" class="tab-content active">
+                    <h2>Welcome to KYC-Chain Bank Portal</h2>
+                    <div class="warning">
+                        This portal allows you to manage KYC requests and customer verification for your bank.
+                    </div>
+                    <div class="grid">
+                        <div class="info-card">
+                            <h3>📋 KYC Performed</h3>
+                            <p class="stat-number" id="kycCountStat">0</p>
+                            <p>Total successful KYC verifications</p>
+                        </div>
+                        <div class="info-card">
+                            <h3>👥 Customers</h3>
+                            <p>Manage and verify customer KYC documents</p>
+                            <button onclick="showTab('add-kyc')" style="width: 100%; margin-top: 15px;">Add New KYC</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Details Tab -->
+                <div id="details" class="tab-content">
+                    <h2>Bank Details</h2>
+                    <button onclick="loadBankDetails()" style="margin-bottom: 20px;">Refresh Details</button>
+                    <div class="info-card">
+                        <h3>Bank Information</h3>
+                        <p><strong>Bank Name:</strong> <span id="dispBankName">-</span></p>
+                        <p><strong>Registration No:</strong> <span id="dispRegNo">-</span></p>
+                        <p><strong>KYC Performed:</strong> <span id="dispKycCount">0</span></p>
+                        <p><strong>Registered On:</strong> <span id="dispRegDate">-</span></p>
+                    </div>
+                    <div class="loading" id="detailsLoading">⏳ Loading...</div>
+                    <div class="result" id="detailsResult"></div>
+                </div>
+
+                <!-- Add KYC Tab -->
+                <div id="add-kyc" class="tab-content">
+                    <h2>Add Customer KYC Details</h2>
+                    <div style="background: #f0f0f0; padding: 20px; border-radius: 5px; margin-bottom: 20px;">
+                        <h4>Fill in customer information below</h4>
+                        <p style="color: #666; margin-top: 10px;">Note: Customer username must match their profile created during signup</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Customer Username</label>
+                        <input type="text" id="addCustomerUsername" placeholder="e.g., john_doe">
+                    </div>
+
+                    <div class="grid">
+                        <div><label>First Name</label><input type="text" id="addFirstName" placeholder="First name"></div>
+                        <div><label>Middle Name</label><input type="text" id="addMiddleName" placeholder="Middle name (optional)"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Last Name</label>
+                        <input type="text" id="addLastName" placeholder="Last name">
+                    </div>
+
+                    <div class="grid">
+                        <div><label>Date of Birth</label><input type="date" id="addDob"></div>
+                        <div><label>Gender</label><select id="addGender"><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select></div>
+                    </div>
+
+                    <div class="grid">
+                        <div><label>Mobile Number</label><input type="text" id="addMobileNo" placeholder="+1234567890"></div>
+                        <div><label>Occupation</label><input type="text" id="addOccupation" placeholder="e.g., Software Engineer"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Address</label>
+                        <textarea id="addAddress" placeholder="Full address"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Annual Income</label>
+                        <input type="text" id="addIncome" placeholder="e.g., $50000">
+                    </div>
+
+                    <button onclick="addKYCDetails()">Add KYC Details</button>
+                    <div class="loading" id="addLoading">⏳ Processing...</div>
+                    <div class="result" id="addResult"></div>
+                </div>
+
+                <!-- View KYC Tab -->
+                <div id="view-kyc" class="tab-content">
+                    <h2>View KYC Records</h2>
+                    <button onclick="loadKYCRecords()" style="margin-bottom: 20px;">Refresh Records</button>
+
+                    <div id="kycRecordsContainer">
+                        <div class="no-data">No KYC records yet</div>
+                    </div>
+
+                    <div class="loading" id="viewLoading">⏳ Loading...</div>
+                    <div class="result" id="viewResult"></div>
+                </div>
+
+                <!-- Modify KYC Tab -->
+                <div id="modify-kyc" class="tab-content">
+                    <h2>Modify KYC Details</h2>
+
+                    <div class="form-group">
+                        <label>Customer Username</label>
+                        <input type="text" id="modifyCustomerUsername" placeholder="e.g., john_doe">
+                        <button onclick="loadKYCForModify()" style="width: 100%; margin-top: 10px;">Load Record</button>
+                    </div>
+
+                    <div id="modifyFormContainer" style="display: none; margin-top: 30px;">
+                        <div class="grid">
+                            <div><label>First Name</label><input type="text" id="modifyFirstName"></div>
+                            <div><label>Middle Name</label><input type="text" id="modifyMiddleName"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Last Name</label>
+                            <input type="text" id="modifyLastName">
+                        </div>
+
+                        <div class="grid">
+                            <div><label>Date of Birth</label><input type="date" id="modifyDob"></div>
+                            <div><label>Gender</label><select id="modifyGender"><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select></div>
+                        </div>
+
+                        <div class="grid">
+                            <div><label>Mobile Number</label><input type="text" id="modifyMobileNo"></div>
+                            <div><label>Occupation</label><input type="text" id="modifyOccupation"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Address</label>
+                            <textarea id="modifyAddress"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Annual Income</label>
+                            <input type="text" id="modifyIncome">
+                        </div>
+
+                        <button onclick="modifyKYCDetails()">Save Changes</button>
+                    </div>
+
+                    <div class="loading" id="modifyLoading">⏳ Processing...</div>
+                    <div class="result" id="modifyResult"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/web3@4.16.0/dist/web3.min.js"></script>
+    <script src="/bank.js"></script>
+</body>
+</html>

@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KYC-Chain | Blockchain KYC Registry</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        header h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info {
+            color: #666;
+            font-size: 14px;
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 5px;
+        }
+
+        .info-item {
+            margin: 5px 0;
+            word-break: break-all;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .status.connected {
+            background: #4caf50;
+            color: white;
+        }
+
+        .status.disconnected {
+            background: #f44336;
+            color: white;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            border: none;
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+            cursor: pointer;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: #667eea;
+        }
+
+        .content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        button {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .result.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .result.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .result.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+            display: block;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .results-table th, .results-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .results-table th {
+            background: #f0f0f0;
+            font-weight: bold;
+        }
+
+        .results-table tr:hover {
+            background: #f9f9f9;
+        }
+
+        .loading {
+            display: none;
+            color: #667eea;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border: 1px solid #ffeaa7;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>
+                ⛓️ KYC-Chain
+                <span class="status disconnected" id="status">Disconnected</span>
+            </h1>
+            <div class="info">
+                <div class="info-item"><strong>Network:</strong> Ganache (http://127.0.0.1:8545)</div>
+                <div class="info-item"><strong>Contract Address:</strong> <span id="contractAddr">Loading...</span></div>
+                <div class="info-item">
+                    <strong>Active Account:</strong> 
+                    <select id="accountSelector" onchange="switchAccount()" style="padding: 5px; margin-left: 10px; border-radius: 3px; border: 1px solid #ddd;">
+                        <option>Loading accounts...</option>
+                    </select>
+                </div>
+            </div>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('admin')">👨‍💼 Admin</button>
+            <button class="tab-btn" onclick="showTab('bank')">🏦 Bank</button>
+            <button class="tab-btn" onclick="showTab('customer')">👤 Customer</button>
+            <button class="tab-btn" onclick="showTab('view')">👁️ View Data</button>
+        </div>
+
+        <div class="content">
+            <!-- ADMIN TAB -->
+            <div id="admin" class="tab-content active">
+                <h2>Admin Dashboard</h2>
+                <div class="warning">
+                    ⚠️ Only the contract admin can register banks
+                </div>
+
+                <div class="form-group">
+                    <label>Bank Name</label>
+                    <input type="text" id="bankName" placeholder="e.g., HDFC Bank">
+                </div>
+
+                <div class="form-group">
+                    <label>Bank Wallet Address</label>
+                    <input type="text" id="bankAddress" placeholder="0x...">
+                </div>
+
+                <button onclick="registerBank()">Register Bank</button>
+                <div class="loading" id="adminLoading">⏳ Processing...</div>
+                <div class="result" id="adminResult"></div>
+
+                <h3 style="margin-top: 30px; margin-bottom: 15px;">Registered Banks</h3>
+                <button onclick="listBanks()" style="margin-bottom: 15px;">Refresh Banks</button>
+                <table class="results-table" id="banksTable" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th>Bank Address</th>
+                            <th>Name Hash</th>
+                            <th>KYC Count</th>
+                            <th>Upvotes</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="banksList"></tbody>
+                </table>
+            </div>
+
+            <!-- BANK TAB -->
+            <div id="bank" class="tab-content">
+                <h2>Bank Dashboard</h2>
+
+                <div class="grid">
+                    <div>
+                        <h3>Request KYC from Customer</h3>
+                        <div class="form-group">
+                            <label>Customer Address (0x...)</label>
+                            <input type="text" id="kycCustomerAddress" placeholder="0x...">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Customer Name (for identification)</label>
+                            <input type="text" id="kycCustomerName" placeholder="e.g., Alice">
+                        </div>
+
+                        <button onclick="requestKYC()" style="width: 100%;">Send KYC Request</button>
+                        <div class="loading" id="requestLoading">⏳ Processing...</div>
+                        <div class="result" id="requestResult"></div>
+                    </div>
+
+                    <div>
+                        <h3>Pending Requests</h3>
+                        <button onclick="listPendingRequests()" style="width: 100%; margin-bottom: 15px;">View My Pending Requests</button>
+                        <table class="results-table" id="pendingRequestsTable" style="display: none;">
+                            <thead>
+                                <tr>
+                                    <th>Customer</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pendingRequestsList"></tbody>
+                        </table>
+                        <div id="noPendingRequests" style="padding: 15px; background: #d1ecf1; color: #0c5460; border-radius: 5px; display: none;">
+                            No pending requests
+                        </div>
+                        <div class="loading" id="pendingLoading">⏳ Loading...</div>
+                        <div class="result" id="pendingResult"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CUSTOMER TAB -->
+            <div id="customer" class="tab-content">
+                <h2>Customer Dashboard</h2>
+                
+                <div class="grid">
+                    <div>
+                        <h3>My KYC Requests</h3>
+                        <button onclick="viewMyRequests()" style="width: 100%; margin-bottom: 15px;">View My Requests</button>
+                        <table class="results-table" id="myRequestsTable" style="display: none;">
+                            <thead>
+                                <tr>
+                                    <th>Bank</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="myRequestsList"></tbody>
+                        </table>
+                        <div id="noMyRequests" style="padding: 15px; background: #d1ecf1; color: #0c5460; border-radius: 5px; display: none;">
+                            No requests
+                        </div>
+                        <div class="loading" id="myRequestsLoading">⏳ Loading...</div>
+                        <div class="result" id="myRequestsResult"></div>
+                    </div>
+
+                    <div>
+                        <h3>Submit KYC Documents</h3>
+                        <div class="form-group">
+                            <label>Bank Address (0x...)</label>
+                            <input type="text" id="submitBankAddress" placeholder="0x...">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Document Data/Hash</label>
+                            <textarea id="submitDocData" placeholder="Paste document hash or data..." rows="3"></textarea>
+                        </div>
+
+                        <button onclick="submitKYCDocuments()" style="width: 100%;">Submit Documents</button>
+                        <div class="loading" id="submitLoading">⏳ Processing...</div>
+                        <div class="result" id="submitResult"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW TAB -->
+            <div id="view" class="tab-content">
+                <h2>View KYC Data</h2>
+
+                <div class="form-group">
+                    <label>Customer Address (0x...)</label>
+                    <input type="text" id="searchCustomerAddress" placeholder="0x...">
+                </div>
+
+                <button onclick="getCustomerData()">Retrieve Customer Data</button>
+                <div class="loading" id="searchLoading">⏳ Processing...</div>
+                <div class="result" id="searchResult"></div>
+
+                <div id="customerDataDisplay" style="margin-top: 20px; padding: 15px; background: #f5f5f5; border-radius: 5px; display: none;">
+                    <h3>Customer Information</h3>
+                    <div style="margin-top: 10px;">
+                        <p><strong>Address:</strong> <span id="dispCustomerAddress" style="word-break: break-all;">-</span></p>
+                        <p><strong>Document Hash:</strong> <span id="dispDocHash" style="word-break: break-all;">-</span></p>
+                        <p><strong>Verification Status:</strong> <span id="dispVerified">-</span></p>
+                        <p><strong>Verified By:</strong> <span id="dispVerifiedBy" style="word-break: break-all;">-</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/web3@4.16.0/dist/web3.min.js"></script>
+    <script src="/app.js"></script>
+</body>
+</html>
